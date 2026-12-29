@@ -19,10 +19,11 @@ button { cursor: pointer }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem }
 nav { position: relative; display: flex; gap: .25rem; overflow-x: auto; margin: 0 -1rem; padding: .3rem 1rem }
 nav button { flex: none; display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .8rem; border: 0; border-radius: .5rem; background: none; color: var(--redup); transition: background .2s }
-nav button:hover { background: #dde7e4 }
+nav button:disabled { opacity: .75; cursor: default }
+nav button:not(:disabled, [aria-current]):hover { background: #dde7e4 }
 nav button[aria-current] { background: var(--tinta); color: #fff }
 nav svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
-nav path { stroke-dasharray: 16; animation: gores .5s var(--lepas) }
+nav .centang path { stroke-dasharray: 16; animation: gores .5s var(--lepas) }
 @keyframes gores { from { stroke-dashoffset: 16 } }
 
 .keluhan { margin: 1.5rem 0 1rem; animation: masuk .45s var(--lepas) }
@@ -43,7 +44,11 @@ figcaption { display: grid; margin-top: .5rem; line-height: 1.35 }
 figcaption small { color: #a9c4d6 }
 .siap { min-height: 13rem; grid-column: 1 / -1; align-content: center; align-self: center; display: grid; gap: .75rem; justify-items: center; text-align: center }
 .siap progress { width: min(18rem, 100%) }
-.target { margin: .75rem 0 }
+.target { margin: .75rem 0; font-weight: 600 }
+.redup { color: var(--redup); max-width: 70ch }
+.bahasa { min-height: 2.75rem; padding: 0 .5rem; margin-left: auto; border: 0; background: none; color: var(--biru); text-decoration: underline; text-underline-offset: .2em }
+.pelajaran { display: grid; gap: .75rem; margin-top: .75rem; animation: masuk .45s var(--lepas) }
+.pelajaran p { max-width: 70ch }
 
 .hasil { min-height: 4.25rem }
 .cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; padding: .7rem 1rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit); animation: cap .4s var(--lepas) }
@@ -71,8 +76,8 @@ textarea::placeholder { color: var(--redup) }
 .utama { justify-self: start; min-height: 3rem; padding: 0 1.75rem; border: 0; border-radius: .6rem; background: var(--tinta); color: #fff; font-weight: 600; transition: transform .25s var(--lepas), background .2s }
 .utama:hover:not(:disabled) { background: var(--biru) }
 .utama:active:not(:disabled) { transform: scale(.97) }
-.utama:disabled { opacity: .55; cursor: default }
+.utama:disabled { background: #5f7280; cursor: default }
 .kabar { display: grid; gap: 1rem; padding: 1.25rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit) }
 
-@media (max-width: 40rem) { .resep .utama { justify-self: stretch; position: sticky; bottom: .75rem } }
+@media (max-width: 40rem) { header { gap: 0 } nav { order: 1; width: calc(100% + 2rem) } .resep .utama { justify-self: stretch; position: sticky; bottom: .75rem } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }

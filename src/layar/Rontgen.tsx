@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { Rontgen as Hasil } from '../db/berobat.ts'
+import { angka, isi, type Bahasa, type Teks } from '../teks/bahasa.ts'
 import { sinari } from './film.ts'
 
-const angka = (n: number) => Math.round(n).toLocaleString('id-ID')
 const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** `hasil` null berarti belum difoto. `muat` adalah jumlah kotak di film. */
-export function Rontgen({ judul, hasil, muat, selesai }: { judul: string; hasil: Hasil | null; muat: number; selesai?: () => void }) {
+export function Rontgen({ teks: t, bahasa, judul, hasil, muat, selesai }: { teks: Teks['rontgen']; bahasa: Bahasa; judul: string; hasil: Hasil | null; muat: number; selesai?: () => void }) {
   const kanvas = useRef<HTMLCanvasElement>(null)
-  const teks = useRef<HTMLElement>(null)
+  const hitung = useRef<HTMLElement>(null)
+  const bagian = useRef(0)
   const beres = useRef(selesai)
   beres.current = selesai
+  const tulis = useRef(() => {})
+  tulis.current = () => { if (hasil) hitung.current!.textContent = angka(Math.round(hasil.blok * bagian.current), bahasa) }
   const nyala = useMemo(() => new Set(hasil ? hasil.letak ?? Array.from({ length: hasil.blok }, (_, i) => i) : []), [hasil])
 
   useEffect(() => {
@@ -23,7 +26,8 @@ export function Rontgen({ judul, hasil, muat, selesai }: { judul: string; hasil:
       batal()
       batal = sinari(kanvas.current!, muat, nyala, !hasil || !pertama || tenang(), (p) => {
         if (!hasil) return
-        teks.current!.textContent = angka(hasil.blok * p)
+        bagian.current = p
+        tulis.current()
         if (p === 1) beres.current?.()
       })
     })
@@ -31,14 +35,16 @@ export function Rontgen({ judul, hasil, muat, selesai }: { judul: string; hasil:
     return () => { amati.disconnect(); batal() }
   }, [hasil, muat, nyala])
 
+  useEffect(() => tulis.current(), [bahasa])
+
   const lain = hasil?.letak ? hasil.blok - hasil.letak.length : 0
   return (
     <figure className="film" data-foto={hasil ? 'ada' : 'kosong'}>
       <div className="lembar"><canvas ref={kanvas} aria-hidden="true" /><i className="sinar" /></div>
       <figcaption>
         <span>{judul}</span>
-        {hasil ? <span className="blok"><b ref={teks} aria-hidden="true">0</b><b className="baca">{angka(hasil.blok)}</b> blok dibaca</span> : <span className="blok">Belum difoto</span>}
-        {hasil && <small>{hasil.letak ? `${angka(hasil.letak.length)} kotak tabel${lain > 0 ? `, ditambah ${angka(lain)} kali membaca indeks atau kotak yang sama` : ''}` : 'Tiap kotak adalah satu kali baca, bukan letaknya di tabel'}</small>}
+        {hasil ? <span className="blok"><b ref={hitung} aria-hidden="true" /><b className="baca">{angka(hasil.blok, bahasa)}</b> {t.blok}</span> : <span className="blok">{t.belum}</span>}
+        {hasil && <small>{hasil.letak ? isi(lain > 0 ? t.kotakLain : t.kotak, { n: angka(hasil.letak.length, bahasa), lain: angka(lain, bahasa) }) : t.tanpaLetak}</small>}
       </figcaption>
     </figure>
   )

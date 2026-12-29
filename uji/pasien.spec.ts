@@ -7,6 +7,8 @@ const OBAT: [pasien: string, pilihan: string[], keliru: string][] = [
   ['Halaman belakang', ['Lanjut dari id terakhir'], 'id'],
   ['Kasir', ['status', 'total', 'catatan', 'total_status', 'dibuat_total', 'pelanggan_dibuat', 'pelanggan_status'], 'catatan'],
 ]
+const SEMBUH = JSON.stringify({ v: 1, sembuh: { riwayat: 'ringan', harian: 'ringan', terbesar: 'ringan', halaman: 'ringan' } })
+const sudahMain = (p: Page) => p.addInitScript((k) => { localStorage['queryclinic:kemajuan'] ??= k }, SEMBUH)
 const obat = (p: Page, nama: string) => p.getByRole('button', { name: nama, exact: true })
 const beri = (p: Page) => p.getByRole('button', { name: 'Beri resep' })
 
@@ -34,7 +36,10 @@ for (const [nama, ukuran] of [['komputer', { width: 1280, height: 900 }], ['HP',
 }
 
 test('hasil berbeda, perintah terlarang, dan ganti pasien di tengah jalan', async ({ page }) => {
+  await sudahMain(page)
   await page.goto('./')
+  await expect(beri(page)).toBeEnabled({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Riwayat pesanan' }).click()
   await expect(beri(page)).toBeEnabled({ timeout: 30_000 })
   await page.getByLabel('Resep indeks').fill('delete from pesanan')
   await beri(page).click()
@@ -59,4 +64,34 @@ test('tanpa gerakan, hasilnya langsung tampil', async ({ page }) => {
   await beri(page).click()
   await expect(page.locator('.cap')).toContainText('Sembuh')
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
+
+test('kemajuan dan bahasa tetap ada setelah halaman dibuka lagi', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByRole('button', { name: 'Penjualan harian' })).toBeDisabled()
+  await expect(beri(page)).toBeEnabled({ timeout: 30_000 })
+  await obat(page, 'pelanggan_id').click()
+  await beri(page).click()
+  await expect(page.locator('.cap')).toContainText('Sembuh')
+  await expect(page.locator('.film').first()).toContainText('1.539')
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.locator('.cap')).toContainText('Cured')
+  await expect(page.locator('.film').first().locator('.blok b').first()).toHaveText('1,539')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 2 })).toContainText('single day') // lanjut di pasien kedua
+  await expect(page.getByRole('button', { name: 'Order history' })).toContainText('lightest prescription')
+  await expect(page.getByRole('button', { name: 'Checkout' })).toBeDisabled()
+})
+
+test('unduhan yang putus bisa dicoba lagi, dan simpanan rusak tidak membuat layar kosong', async ({ page }) => {
+  await page.addInitScript(() => { localStorage['queryclinic:kemajuan'] = '{"v":1,"sembuh":{"kasir":"ringan"}}' })
+  let putus = true
+  await page.context().route('**/pglite.data.bin*', (r) => putus ? r.abort() : r.continue())
+  await page.goto('./')
+  await expect(page.getByRole('alert')).toContainText('tidak bisa disiapkan')
+  putus = false
+  await page.getByRole('button', { name: 'Coba lagi' }).click()
+  await expect(beri(page)).toBeEnabled({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Kasir' })).toBeDisabled()
 })

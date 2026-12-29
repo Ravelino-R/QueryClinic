@@ -71,9 +71,12 @@ Penjagaan memakai Postgres sendiri: query pemain berjalan di transaksi yang hany
 
 ### Tugas 4: Kemajuan dan teks
 
-**Files:** Create `src/permainan/{permainan,simpanan}.ts`, `src/teks/{id,en,bahasa}.ts`, beserta tesnya. Pola mengikuti Flash Crowd.
+**Files:** Create `src/permainan/{permainan,simpanan}.ts`, `src/teks/{id,en,bahasa}.ts`, beserta tesnya. Pola mengikuti Flash Crowd. Dipasang di ruang percobaan.
 
-- [ ] Tes: sembuh membuka pasien berikutnya; simpanan rusak, versi lain, atau ditolak kembali ke awal; kunci teks kedua bahasa sama. Commit.
+**Produces:** `Kemajuan = { v: 1; sembuh: Partial<Record<IdPasien, 'biasa' | 'ringan'>> }`; `baru()`; `terbuka(k, id)`; `berikutnya(k)`; `catat(k, id, ringan)`; `baca()`; `simpan(k)`; `teks`, `isi`, `angka`, `bahasaAwal`, `simpanBahasa`.
+
+- [x] Tes: sembuh membuka pasien berikutnya; simpanan rusak, versi lain, atau ditolak kembali ke awal; kunci teks kedua bahasa sama.
+- [x] Teks pembuka, rapor, dan "Cara kerjanya" ditulis di Tugas 5 bersama layarnya.
 
 ### Tugas 5: Layar
 
