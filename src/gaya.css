@@ -1,0 +1,78 @@
+:root {
+  --kertas: #eef3f1; --putih: #fff; --tinta: #12283a; --redup: #4a6070; --garis: #c3d0d0;
+  --film: #0b2036; --biru: #125a8c; --sehat: #14694a; --sakit: #a8321f;
+  --lepas: cubic-bezier(.16, 1, .3, 1);
+  font: 1rem/1.5 system-ui, sans-serif; color: var(--tinta); background: var(--kertas); accent-color: var(--biru);
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+::selection { background: #bfe3f5 }
+:focus-visible { outline: 3px solid var(--biru); outline-offset: 2px }
+main { max-width: 62rem; margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem }
+h1, h2, p, figure, ul { margin: 0; padding: 0 }
+h1 { font-size: 1.15rem }
+h2 { font-size: clamp(1.35rem, 1rem + 1.8vw, 2rem); line-height: 1.2; text-wrap: balance; max-width: 26em }
+button, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+.baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem }
+nav { position: relative; display: flex; gap: .25rem; overflow-x: auto; margin: 0 -1rem; padding: .3rem 1rem }
+nav button { flex: none; display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .8rem; border: 0; border-radius: .5rem; background: none; color: var(--redup); transition: background .2s }
+nav button:hover { background: #dde7e4 }
+nav button[aria-current] { background: var(--tinta); color: #fff }
+nav svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+nav path { stroke-dasharray: 16; animation: gores .5s var(--lepas) }
+@keyframes gores { from { stroke-dashoffset: 16 } }
+
+.keluhan { margin: 1.5rem 0 1rem; animation: masuk .45s var(--lepas) }
+@keyframes masuk { from { transform: translateX(1.5rem); opacity: .2 } }
+.denyut { display: block; width: 100%; height: 2.5rem; margin-top: .5rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent) }
+.denyut path { fill: none; stroke: var(--sakit); stroke-width: 2; vector-effect: non-scaling-stroke; animation: denyut 3.6s linear infinite; will-change: transform }
+.denyut.sehat path { stroke: var(--sehat); animation-duration: 1.8s }
+.denyut.tunggu path { stroke: var(--garis) }
+@keyframes denyut { to { transform: translateX(-100px) } }
+
+.foto { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: clamp(.6rem, 2vw, 1rem); border-radius: .9rem; background: var(--film); color: #dcebf5; scroll-margin-top: .75rem }
+.lembar { position: relative; overflow: hidden }
+canvas { display: block; width: 100% }
+.film[data-foto=kosong] canvas { opacity: .45 }
+.sinar { position: absolute; inset: 0 auto 0 -1.5rem; width: 1.5rem; opacity: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(160 226 255 / .75)) }
+figcaption { display: grid; margin-top: .5rem; line-height: 1.35 }
+.blok b { font-size: clamp(1.4rem, 1rem + 2vw, 2.1rem); font-variant-numeric: tabular-nums; color: #fff }
+figcaption small { color: #a9c4d6 }
+.siap { min-height: 13rem; grid-column: 1 / -1; align-content: center; align-self: center; display: grid; gap: .75rem; justify-items: center; text-align: center }
+.siap progress { width: min(18rem, 100%) }
+.target { margin: .75rem 0 }
+
+.hasil { min-height: 4.25rem }
+.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; padding: .7rem 1rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit); animation: cap .4s var(--lepas) }
+.cap strong { font-size: 1.25rem; color: var(--sakit) }
+.cap.sembuh { border-color: var(--sehat) }
+.cap.sembuh strong { color: var(--sehat) }
+@keyframes cap { from { transform: scale(1.12) rotate(-1.5deg); opacity: 0 } }
+.jaga { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .5rem; list-style: none }
+.jaga li[data-baik=true] { color: var(--sehat) }
+.jaga li[data-baik=false] { color: var(--sakit); font-weight: 600 }
+
+.resep { display: grid; gap: 1rem; margin-top: 1rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0 }
+legend { padding: 0 0 .4rem; font-weight: 600 }
+.obat { min-height: 2.75rem; padding: 0 1.1rem; border: 1.5px solid var(--garis); border-radius: 99px; background: var(--putih); transition: transform .25s var(--lepas), background .2s, border-color .2s, color .2s }
+.obat:hover { border-color: var(--biru); transform: translateY(-2px) }
+.obat:active { transform: scale(.94) }
+.obat[aria-pressed=true] { background: var(--biru); border-color: var(--biru); color: #fff; animation: telan .35s var(--lepas) }
+.obat.buang[aria-pressed=true] { background: var(--putih); border-color: var(--sakit); color: var(--sakit); text-decoration: line-through }
+@keyframes telan { 40% { transform: scale(1.08) } }
+label { display: grid; gap: .4rem; font-weight: 600 }
+textarea { width: 100%; padding: .7rem .8rem; border: 1.5px solid var(--garis); border-radius: .6rem; background: var(--putih); font: 1rem/1.5 ui-monospace, Consolas, monospace; font-weight: 400; resize: vertical; field-sizing: content }
+textarea[readonly] { background: transparent; color: var(--redup) }
+textarea::placeholder { color: var(--redup) }
+.utama { justify-self: start; min-height: 3rem; padding: 0 1.75rem; border: 0; border-radius: .6rem; background: var(--tinta); color: #fff; font-weight: 600; transition: transform .25s var(--lepas), background .2s }
+.utama:hover:not(:disabled) { background: var(--biru) }
+.utama:active:not(:disabled) { transform: scale(.97) }
+.utama:disabled { opacity: .55; cursor: default }
+.kabar { display: grid; gap: 1rem; padding: 1.25rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit) }
+
+@media (max-width: 40rem) { .resep .utama { justify-self: stretch; position: sticky; bottom: .75rem } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }

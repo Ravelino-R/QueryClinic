@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [react(), tanpaSalinan],
   worker: { format: 'es', plugins: () => [tanpaSalinan] },
   optimizeDeps: { exclude: ['@electric-sql/pglite'] },
-  build: { rolldownOptions: { input: ['uji-hp.html'] } },
+  build: { rolldownOptions: { input: ['index.html', 'uji-hp.html'] } },
   // uji/ milik Playwright. Batas waktunya longgar karena mesin CI lebih lambat.
   test: { include: ['src/**/*.test.ts'], testTimeout: 60_000 },
 })

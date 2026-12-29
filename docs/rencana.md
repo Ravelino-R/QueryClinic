@@ -59,14 +59,15 @@ Penjagaan memakai Postgres sendiri: query pemain berjalan di transaksi yang hany
 - [x] Tes gagal dulu: jumlah blok sama dengan `EXPLAIN`; pengukuran `INSERT` tidak meninggalkan baris; urutan berbeda dianggap berbeda hanya kalau query aslinya berurutan; lima cara curang ditolak; data utuh sesudahnya.
 - [x] Buat, lulus, commit.
 
-### Tugas 3: Lima pasien
+### Tugas 3: Lima pasien dan ruang percobaan
 
-**Files:** Create `src/pasien/{pasien,nilai}.ts`. Test `src/pasien/pasien.test.ts`.
+**Files:** Create `src/pasien/{pasien,nilai}.ts`, `src/pasien/uji/` (satu tes per pasien, supaya berjalan bersamaan), `src/layar/{film,Rontgen,RuangPeriksa}`, `uji/pasien.spec.ts`.
 
-**Produces:** `PASIEN: Pasien[]` (`id`, `query`, `indeksAwal`, `pilihan`, `target`, `jaga` untuk query lain yang harus tetap cepat, `menggoda`, `sembuh`); `nilai(pasien, rontgen): Nilai`.
+**Produces:** `PASIEN: Pasien[]`; `permintaan(pasien, resep): Permintaan`; `nilai(pasien, resep, hasil): Nilai` (`sembuh`, `utama`, `jaga`, `ringan`); `<Rontgen judul hasil muat selesai />`.
 
-- [ ] Tes di Postgres yang sama: awal gagal; tiap resep di `sembuh` lulus; tiap resep di `menggoda` gagal; putusan tetap sama setelah `analyze` diulang sepuluh kali; pasien 5 gagal kalau semua indeks dibuang.
-- [ ] Setel data dan target, commit.
+- [x] Tes di Postgres yang sama: awal gagal; tiap resep di `sembuh` lulus; tiap resep di `menggoda` gagal; putusan tetap sama setelah `analyze` diulang sepuluh kali; pasien 5 gagal kalau semua indeks dibuang.
+- [x] Setel target supaya berjarak paling sedikit dua kali dari semua angka yang menang dan kalah (pasien 5: 3%).
+- [x] Atas permintaan Ravelino: ruang percobaan yang bisa dimainkan, dengan animasi kecil. Animasi hanya di layar, terpisah dari worker Postgres, dan berhenti sendiri. `Rontgen` dipakai lagi di Tugas 5; tampilan ruang percobaan diganti sesudah gaya dipilih.
 
 ### Tugas 4: Kemajuan dan teks
 
