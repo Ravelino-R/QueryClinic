@@ -26,6 +26,11 @@ const tolak = async (p: Partial<Permintaan>) => {
 const potret = async () => (await db.query(`select count(*) n, sum(total) t, (select string_agg(indexname, ',' order by indexname) from pg_indexes where tablename = 'pesanan') i, (select count(*) from pg_class where relnamespace = 'public'::regnamespace) k from pesanan`)).rows[0]
 const halaman = async () => (await db.query<{ n: number }>("select (pg_relation_size('public.pesanan') / 8192)::int n")).rows[0].n
 
+test('yang dihitung adalah indeksnya, bukan jumlah perintahnya', async () => {
+  expect((await sembuh({ resep: ['create index a on pesanan (total)', 'create index b on pesanan (status)', 'drop index a, b'] })).indeks).toBe(0)
+  expect((await sembuh({ resep: ['drop index if exists tidak_ada', 'create index a on pesanan (total)'] })).indeks).toBe(1)
+})
+
 describe('rontgen', () => {
   test('tanpa indeks, seluruh tabel terbaca dan semua kotak menyala', async () => {
     const { utama } = await sembuh({})

@@ -5,8 +5,9 @@
   "scripts": {
     "kemas": "node alat/kemas.mjs",
     "dev": "npm run kemas && vite",
-    "build": "npm run kemas && tsc --noEmit && vite build",
+    "build": "npm run kemas && tsc --noEmit && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
+    "rekam": "node alat/rekam.mjs",
     "test": "vitest run"
   },
   "dependencies": {

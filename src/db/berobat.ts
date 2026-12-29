@@ -16,8 +16,8 @@ export type Pindai = { jenis: string; indeks: string | null }
 /** `letak` berisi nomor blok tabel yang dibaca, atau null kalau tidak bisa ditentukan. */
 export type Rontgen = { blok: number; ms: number; pindai: Pindai[]; letak: number[] | null }
 export type Jawaban =
-  /** `tabel`: jumlah blok tabelnya. */
-  | { ok: true; utama: Rontgen; jaga: Rontgen[]; tabel: number }
+  /** `tabel`: jumlah blok tabelnya. `indeks`: selisih jumlah indeks tabel karena resep. */
+  | { ok: true; utama: Rontgen; jaga: Rontgen[]; tabel: number; indeks: number }
   | { ok: false; tolak: { jenis: 'resep' | 'sql' | 'beda'; pesan: string } }
 
 type Simpul = {
@@ -105,6 +105,9 @@ async function sidik(db: PGlite, sql: string, berurutan: boolean): Promise<strin
   return rows[0].s
 }
 
+const jumlahIndeks = async (db: PGlite) =>
+  (await db.query<{ n: number }>("select count(*)::int n from pg_index where indrelid = 'public.pesanan'::regclass")).rows[0].n
+
 /** Mengukur satu percobaan di dalam transaksi yang selalu dibatalkan, jadi database kembali seperti semula. */
 export async function berobat(db: PGlite, p: Permintaan): Promise<Jawaban> {
   if (p.resep.some((r) => !RESEP.test(r))) return { ok: false, tolak: { jenis: 'resep', pesan: '' } }
@@ -112,11 +115,13 @@ export async function berobat(db: PGlite, p: Permintaan): Promise<Jawaban> {
   await db.exec('begin; set local synchronize_seqscans = off')
   try {
     // db.query hanya menerima satu perintah, jadi perintah kedua sesudah titik koma ditolak Postgres.
+    const semula = await jumlahIndeks(db)
     for (const r of p.resep) await db.query(r)
+    const indeks = (await jumlahIndeks(db)) - semula
     const tabel = (await db.query<{ n: number }>("select (pg_relation_size('public.pesanan') / 8192)::int n")).rows[0].n
     const jaga: Rontgen[] = []
     for (const j of p.jaga) jaga.push(await rontgen(db, j))
-    if (p.tulis) return { ok: true, utama: await rontgen(db, p.asli), jaga, tabel }
+    if (p.tulis) return { ok: true, utama: await rontgen(db, p.asli), jaga, tabel, indeks }
 
     // Mulai dari sini hanya boleh membaca, dan Postgres tidak mengizinkannya dibuka lagi di transaksi yang sama.
     await db.exec('set transaction read only')
@@ -128,7 +133,7 @@ export async function berobat(db: PGlite, p: Permintaan): Promise<Jawaban> {
         if (asli !== (await sementara(db, () => sidik(db, query, p.berurutan)))) return { ok: false, tolak: { jenis: 'beda', pesan: '' } }
       }
     }
-    return { ok: true, utama, jaga, tabel }
+    return { ok: true, utama, jaga, tabel, indeks }
   } catch (e) {
     return { ok: false, tolak: { jenis: 'sql', pesan: e instanceof Error ? e.message : String(e) } }
   } finally {

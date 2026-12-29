@@ -18,7 +18,7 @@ export function ujiPasien(id: IdPasien) {
   afterAll(() => db.close())
   const coba = async (r: Resep) => {
     const j = await berobat(db, permintaan(p, r))
-    return { j, n: j.ok ? nilai(p, r, j) : null }
+    return { j, n: j.ok ? nilai(p, j) : null }
   }
   const semua: Resep[] = [{ indeks: [] }, ...p.sembuh, ...p.menggoda]
 

@@ -119,9 +119,9 @@ textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #7d6e64; border-
 textarea[readonly] { background: none; border-style: dashed }
 textarea::placeholder { color: #a3958a }
 .utama { justify-self: start; min-height: 3.1rem; padding: 0 1.8rem; border: 0; border-radius: 4px; background: var(--merah); color: #fff; font-weight: 700; font-size: 1.15rem; box-shadow: inset 0 -5px 0 var(--merah2); transition: transform .15s, background .2s }
-.utama:hover:not(:disabled) { background: #da3a25 }
-.utama:active:not(:disabled) { transform: translateY(3px) }
-.utama:disabled { background: #55463e; box-shadow: none; cursor: default }
+.utama:hover:not(:disabled, [aria-disabled=true]) { background: #da3a25 }
+.utama:active:not(:disabled, [aria-disabled=true]) { transform: translateY(3px) }
+.utama:is(:disabled, [aria-disabled=true]) { background: #55463e; box-shadow: none; cursor: default }
 
 /* Pembuka dan rapor */
 .pembuka h1 { font-size: clamp(2rem, 1rem + 4.4vw, 4rem); max-width: 14em; margin-bottom: .6rem }
@@ -145,6 +145,7 @@ dialog { width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); 
 dialog::backdrop { background: #0a0807d9 }
 dialog[open] { animation: cap .3s var(--lepas) }
 dialog > div { display: grid; gap: 1.1rem; padding: clamp(1rem, 4vw, 2rem) }
+dialog a { color: inherit }
 dialog h2 { font-size: 1.7rem; line-height: 1.1 }
 dialog h3 { font-size: 1.15rem }
 

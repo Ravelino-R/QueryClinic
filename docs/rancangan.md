@@ -71,7 +71,7 @@ Target diberi jarak aman dari angka yang menang dan yang keliru. Semua resep yan
 
 - **Query yang ditulis ulang harus memberi hasil yang sama** dengan aslinya, baris demi baris. Kalau berbeda, pemain diberi tahu.
 - **Resep hanya boleh membuat atau membuang indeks,** dan query hanya boleh satu `SELECT`. Menghapus data supaya cepat tidak diterima.
-- **Jumlah kotak yang menyala** diambil dari `EXPLAIN (ANALYZE, BUFFERS)`. Letak kotaknya diambil dari alamat baris yang sebenarnya (`ctid`). Blok milik indeks digambar terpisah.
+- **Jumlah kotak yang menyala** diambil dari `EXPLAIN (ANALYZE, BUFFERS)`. Letak kotaknya diambil dari alamat baris yang sebenarnya (`ctid`). Blok milik indeks disebut sebagai angka di bawah film.
 - Halaman "Cara kerjanya" menjelaskan batasnya: datanya contoh, seluruhnya di memori, dan hanya ada satu pengguna. Di server sungguhan, selisihnya bisa berbeda.
 
 ## Teknologi

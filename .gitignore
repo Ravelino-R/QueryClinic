@@ -1,7 +1,7 @@
 node_modules/
 dist/
 public/postgres/
-hasil-hp.jsonl
+public/lisensi.txt
 .env*
 .superpowers/
 test-results/

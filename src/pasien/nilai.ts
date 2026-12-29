@@ -1,5 +1,5 @@
 import type { Rontgen } from '../db/berobat.ts'
-import type { Pasien, Resep } from './pasien.ts'
+import type { Pasien } from './pasien.ts'
 
 export type Nilai = {
   sembuh: boolean
@@ -11,10 +11,9 @@ export type Nilai = {
   ringan: boolean
 }
 
-export function nilai(p: Pasien, r: Resep, hasil: { utama: Rontgen; jaga: Rontgen[] }): Nilai {
+export function nilai(p: Pasien, hasil: { utama: Rontgen; jaga: Rontgen[]; indeks: number }): Nilai {
   const utama = hasil.utama.blok <= p.target
   const jaga = hasil.jaga.map((q) => q.blok <= p.targetJaga)
   const sembuh = utama && jaga.every(Boolean)
-  const selisih = r.indeks.reduce((n, sql) => n + (/^\s*drop\b/i.test(sql) ? -1 : 1), 0)
-  return { sembuh, utama, jaga, ringan: sembuh && selisih <= p.ringan }
+  return { sembuh, utama, jaga, ringan: sembuh && hasil.indeks <= p.ringan }
 }

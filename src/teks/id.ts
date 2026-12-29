@@ -31,6 +31,7 @@ export const id = {
   },
   cara: {
     judul: 'Cara kerjanya',
+    lisensi: 'Lisensi PostgreSQL, PGlite, dan huruf',
     bagian: {
       blok: { judul: 'Apa itu blok?', isi: 'Postgres menyimpan tabel dalam potongan 8 KB yang disebut blok. Semakin banyak blok yang harus dibaca, semakin berat query-nya. Jumlah blok hampir selalu sama di semua perangkat, jadi itulah yang dinilai, bukan milidetik.' },
       foto: { judul: 'Dari mana fotonya?', isi: 'Angkanya berasal dari EXPLAIN (ANALYZE, BUFFERS). Letak kotaknya dicari dari alamat baris yang sebenarnya. Kalau letaknya tidak bisa dipastikan, filmnya hanya menunjukkan jumlah.' },

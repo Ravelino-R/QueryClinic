@@ -33,6 +33,7 @@ export const en: Teks = {
   },
   cara: {
     judul: 'How it works',
+    lisensi: 'Licenses for PostgreSQL, PGlite, and fonts',
     bagian: {
       blok: { judul: 'What is a block?', isi: 'Postgres stores a table in 8 KB pieces called blocks. The more blocks a query has to read, the heavier it is. The number of blocks is almost always the same on every device, so that is what counts here, not milliseconds.' },
       foto: { judul: 'Where does the film come from?', isi: 'The numbers come from EXPLAIN (ANALYZE, BUFFERS). The position of each square is looked up from the real address of the rows. When a position cannot be determined, the film only shows the amount.' },

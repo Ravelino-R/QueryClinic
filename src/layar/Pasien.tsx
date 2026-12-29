@@ -86,7 +86,7 @@ export function Pasien({ pasien, bahasa, klinik, status, kemajuan, kabar, sembuh
       const j = await klinik.berobat(permintaan(pasien, resep))
       if (!ada.current) return
       setKe((x) => x + 1)
-      setHasil(j.ok ? { foto: j, nilai: nilai(pasien, resep, j) } : { tolak: j.tolak })
+      setHasil(j.ok ? { foto: j, nilai: nilai(pasien, j) } : { tolak: j.tolak })
     } catch { if (ada.current) macet() }
     jalan.current = false
     setSibuk(false)
@@ -161,7 +161,7 @@ export function Pasien({ pasien, bahasa, klinik, status, kemajuan, kabar, sembuh
             <label>{pasien.tulis ? t.resep.tetap : t.resep.query}
               <textarea value={query} onChange={(e) => setQuery(e.target.value)} readOnly={pasien.tulis} rows={query.split('\n').length} spellCheck={false} autoCapitalize="off" />
             </label>
-            <button className="utama" disabled={!awal || sibuk}>{sibuk ? t.resep.sibuk : t.resep.beri}</button>
+            <button className="utama" disabled={!awal} aria-disabled={sibuk}>{sibuk ? t.resep.sibuk : t.resep.beri}</button>
           </div>
         </form>
       </>}

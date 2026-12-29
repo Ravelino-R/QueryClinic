@@ -1,7 +1,8 @@
 import type { Jawaban, Permintaan } from './berobat.ts'
 import type { Balasan, Pesan } from './pekerja.ts'
 
-type Tunggu = { beres: (hasil: unknown) => void; gagal: (e: Error) => void }
+type Isi = { siapkan: string[] } | { berobat: Permintaan }
+type Tunggu = { isi: Isi; beres: (hasil: unknown) => void; gagal: (e: Error) => void }
 export type JawabanKlinik = Jawaban | { ok: false; tolak: { jenis: 'lama'; pesan: string } }
 
 /** Satu-satunya pintu dari layar ke Postgres, yang berjalan di Web Worker. */
@@ -35,9 +36,7 @@ export class Klinik {
     try {
       const hasil = await Promise.race([this.#kirim({ berobat: p }) as Promise<Jawaban>, lama])
       if (hasil !== 'lama') return hasil
-      // Postgres di browser tidak bisa disela, jadi worker-nya dimatikan dan databasenya disiapkan lagi di belakang.
-      this.tutup()
-      this.siap(this.#indeks).catch(() => {})
+      this.#ulangi()
       return { ok: false, tolak: { jenis: 'lama', pesan: '' } }
     } finally {
       clearTimeout(jam)
@@ -53,11 +52,23 @@ export class Klinik {
     for (const t of tunggu) t.gagal(new Error(alasan))
   }
 
-  #kirim(isi: { siapkan: string[] } | { berobat: Permintaan }): Promise<unknown> {
+  /** Postgres di browser tidak bisa disela, jadi worker-nya dimatikan dan databasenya disiapkan lagi di belakang. */
+  #ulangi(): void {
+    // Kalau pemain sudah pindah pasien, permintaan siapkan-nya masih mengantre dan harus dilanjutkan, bukan digagalkan.
+    const siapkan = [...this.#tunggu].filter(([, t]) => 'siapkan' in t.isi)
+    this.#pekerja?.terminate()
+    this.#pekerja = null
+    this.#tunggu = new Map(siapkan)
+    if (!siapkan.length) return void this.siap(this.#indeks).catch(() => {})
+    const pekerja = (this.#pekerja = this.#nyalakan())
+    for (const [id, { isi }] of siapkan) pekerja.postMessage({ id, ...isi } satisfies Pesan)
+  }
+
+  #kirim(isi: Isi): Promise<unknown> {
     const pekerja = (this.#pekerja ??= this.#nyalakan())
     const id = ++this.#nomor
     return new Promise((beres, gagal) => {
-      this.#tunggu.set(id, { beres, gagal })
+      this.#tunggu.set(id, { isi, beres, gagal })
       pekerja.postMessage({ id, ...isi } satisfies Pesan)
     })
   }

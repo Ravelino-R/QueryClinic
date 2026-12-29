@@ -34,8 +34,9 @@ export function App() {
     // Disiapkan di belakang selama pembuka dibaca. Kalau gagal, layar pasien mencoba lagi dan memberi tahu.
     const k = new Klinik(setKemajuan)
     setKlinik(k)
-    k.siap(PASIEN.find((p) => p.id === giliran.current)!.indeksAwal).then(() => setKeadaan('siap'), () => {})
-    return () => k.tutup()
+    let ada = true
+    k.siap(PASIEN.find((p) => p.id === giliran.current)!.indeksAwal).then(() => setKeadaan('siap'), () => { if (ada) setKeadaan('gagal') })
+    return () => { ada = false; k.tutup() }
   }, [])
 
   const gantiBahasa = () => {
@@ -49,7 +50,7 @@ export function App() {
   }
   const berikut = berikutnya(main)
   const no = PASIEN.findIndex((p) => p.id === layar)
-  const status = keadaan === 'siap' && layar === 'pembuka' ? t.siap.siap : kemajuan < 1 ? isi(t.siap.unduh, { persen: Math.round(kemajuan * 100) }) : t.siap.data
+  const status = keadaan === 'gagal' ? t.siap.gagal : keadaan === 'siap' && layar === 'pembuka' ? t.siap.siap : kemajuan < 1 ? isi(t.siap.unduh, { persen: Math.round(kemajuan * 100) }) : t.siap.data
   const sesudah = no < PASIEN.length - 1
     ? { teks: t.hasil.lanjut, kerja: () => setLayar(PASIEN[no + 1].id) }
     : { teks: t.pembuka.rapor, kerja: () => setLayar('rapor') }
@@ -85,6 +86,7 @@ export function App() {
         <div>
           <h2 id="cara" tabIndex={-1}>{t.cara.judul}</h2>
           {Object.values(t.cara.bagian).map((b, i) => <section key={i}><h3>{b.judul}</h3><p>{b.isi}</p></section>)}
+          <a href={`${import.meta.env.BASE_URL}lisensi.txt`}>{t.cara.lisensi}</a>
           <button type="button" className="utama" onClick={() => cara.current!.close()}>{t.umum.tutup}</button>
         </div>
       </dialog>

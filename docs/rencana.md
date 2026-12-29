@@ -90,4 +90,5 @@ Penjagaan memakai Postgres sendiri: query pemain berjalan di transaksi yang hany
 
 ### Tugas 6: Siap terbit
 
-- [ ] README, alur GitHub Pages, gambar pratinjau, hapus halaman uji HP, tinjauan akhir, commit. Minta izin Ravelino sebelum menerbitkan.
+- [x] README, alur GitHub Pages, gambar pratinjau, lisensi, hapus halaman uji HP, tinjauan akhir, commit.
+- [ ] Terbitkan, setelah Ravelino memberi izin.

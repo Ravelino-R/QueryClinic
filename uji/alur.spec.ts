@@ -83,6 +83,7 @@ test('satu pasien selesai hanya dengan papan tombol', async ({ page }) => {
   await tuju('pelanggan_id')
   await tuju('Foto ulang')
   await expect(cap(page)).toContainText('Sembuh')
+  await expect(beri(page)).toBeFocused()
 })
 
 test('dua klik cepat hanya membuat satu pengukuran', async ({ page }) => {
@@ -134,6 +135,20 @@ test('ganti pasien di tengah pengukuran tidak mencampur hasil', async ({ page })
   await expect(cap(page)).toHaveCount(0)
 })
 
+test('pindah pasien saat query tanpa akhir masih berjalan tidak membuat pasien baru gagal', async ({ page }) => {
+  await lewatkan(page, 'kasir')
+  await masuk(page)
+  const buka = (nama: string) => page.getByRole('navigation').getByRole('button', { name: nama }).click()
+  await buka('Riwayat pesanan')
+  await expect(beri(page)).toBeEnabled({ timeout: 40_000 })
+  await page.getByRole('textbox', { name: 'Query', exact: true }).fill('select count(*) from generate_series(1, 100000000000)')
+  await beri(page).click()
+  await buka('Halaman belakang')
+  await expect(beri(page).or(page.getByRole('alert'))).toBeEnabled({ timeout: 45_000 })
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.locator('.film').first()).toContainText('1.632')
+})
+
 test('kemajuan dan bahasa tetap ada setelah halaman dibuka lagi', async ({ page }) => {
   await masuk(page)
   await expect(page.getByRole('button', { name: 'Penjualan harian' })).toBeDisabled()
@@ -156,6 +171,7 @@ test('Postgres gagal diunduh: pembuka tetap jalan, rekaman tampil, dan bisa dico
   let putus = true
   await page.context().route('**/pglite.data.bin*', (r) => putus ? r.abort() : r.continue())
   await page.goto('./')
+  await expect(page.locator('.status')).toContainText('tidak bisa disiapkan')
   await page.getByRole('button', { name: 'Pasang satu indeks' }).click()
   await expect(page.locator('.film .angka')).toHaveText('7')
   await page.getByRole('button', { name: 'Terima pasien pertama' }).click()
