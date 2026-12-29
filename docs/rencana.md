@@ -38,25 +38,26 @@
 
 - [x] Unduhan dikemas gzip sendiri dan dibuka di browser, supaya ukurannya tidak bergantung pada pengaturan server.
 - [x] Halaman uji mengukur unduhan, pembukaan, pembuatan data, kelima kasus, dan memori. Tiap tahap dilaporkan ke komputer, jadi terlihat di mana HP berhenti kalau tab-nya mati.
-- [ ] Ravelino mencobanya di HP. **Keputusan:** jumlah pesanan 200.000, 100.000, atau 50.000.
+- [x] Ravelino mencobanya di HP (Android, Chrome): 200.000 pesanan siap dalam 9 detik dan jumlah bloknya sama dengan di komputer. **Keputusan: 100.000 pesanan,** supaya HP yang lebih lemah aman dan kotaknya cukup besar di layar kecil. iPhone belum dicoba.
 
 ### Tugas 2: Pengukuran dan penjagaan
 
-**Files:** Create `src/db/{ukur,periksa,klinik}.ts` beserta tesnya.
+**Files:** Create `src/db/{berobat,klinik,pekerja}.ts`, ubah `src/db/data.ts`. Test `src/db/berobat.test.ts`.
 
 **Produces:**
 
 ```ts
-type Rontgen = { blok: number; ms: number; pindai: Pindai[]; baris: number; letak: number[] }
-ukur(db: PGlite, sql: string): Promise<Rontgen>              // selalu di dalam transaksi yang dibatalkan
-periksaQuery(sql: string): Penolakan | null                  // satu SELECT, tanpa menulis
-periksaResep(sql: string): Penolakan | null                  // hanya CREATE INDEX dan DROP INDEX
-samaHasil(db: PGlite, asli: string, baru: string): Promise<boolean>
-class Klinik { siap(kabar): Promise<void>; ukur(...); jalankan(...); ulang(): Promise<void> }   // batas waktu mematikan worker
+type Permintaan = { resep: string[]; asli: string; query: string; berurutan: boolean; tulis: boolean; jaga: string[] }
+type Rontgen = { blok: number; ms: number; pindai: { jenis: string; indeks: string | null }[]; letak: number[] | null }
+type Jawaban = { ok: true; utama: Rontgen; jaga: Rontgen[] } | { ok: false; tolak: { jenis: 'resep' | 'sql' | 'beda'; pesan: string } }
+berobat(db: PGlite, p: Permintaan): Promise<Jawaban>   // satu transaksi, selalu dibatalkan
+class Klinik { siap(indeksAwal, kabar): Promise<void>; berobat(p): Promise<Jawaban | { ok: false; tolak: { jenis: 'lama' } }> }
 ```
 
-- [ ] Tes gagal dulu: jumlah blok sama dengan `EXPLAIN`; pengukuran `INSERT` tidak meninggalkan baris; urutan berbeda dianggap berbeda hanya kalau query aslinya berurutan; lima cara curang ditolak; data utuh sesudahnya.
-- [ ] Buat, lulus, commit.
+Penjagaan memakai Postgres sendiri: query pemain berjalan di transaksi yang hanya boleh membaca, dan satu perintah tiap kali. Hasilnya dibandingkan dengan query asli di data utama dan di tabel kembaran yang isinya berbeda, jadi jawaban yang ditulis langsung ketahuan.
+
+- [x] Tes gagal dulu: jumlah blok sama dengan `EXPLAIN`; pengukuran `INSERT` tidak meninggalkan baris; urutan berbeda dianggap berbeda hanya kalau query aslinya berurutan; lima cara curang ditolak; data utuh sesudahnya.
+- [x] Buat, lulus, commit.
 
 ### Tugas 3: Lima pasien
 

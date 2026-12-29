@@ -53,7 +53,7 @@ Pembuka, lima pasien, lalu rapor dengan istilah teknis untuk tiap pelajaran.
 
 ## Lima pasien
 
-Angka di bawah hasil uji di Chrome dengan 200.000 pesanan. Angka akhir bisa bergeser saat datanya ditetapkan.
+Angka di bawah hasil uji di Chrome dengan 200.000 pesanan. Gamenya memakai 100.000 pesanan (diputuskan setelah uji HP), jadi angkanya sekitar setengahnya.
 
 | # | Keluhan | Yang menggoda tetapi keliru | Yang menyembuhkan | Blok dibaca | Pelajaran |
 |---|---|---|---|---|---|
