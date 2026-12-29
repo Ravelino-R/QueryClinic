@@ -80,9 +80,13 @@ Penjagaan memakai Postgres sendiri: query pemain berjalan di transaksi yang hany
 
 ### Tugas 5: Layar
 
-- [ ] Buat tiga contoh gaya. **Berhenti sampai Ravelino memilih.**
-- [ ] Tes Playwright: lima pasien sembuh di komputer dan HP; satu pasien sembuh dengan papan tombol; dua klik cepat; query tanpa akhir bisa dipulihkan; unduhan gagal bisa diulang; jumlah kotak menyala sama dengan laporan Postgres.
-- [ ] Buat pembuka dengan rekaman, layar pasien, rontgen berdampingan, rapor, dan "Cara kerjanya". Tinjau di browser, commit.
+**Gaya dipilih Ravelino 2026-12-29: kamar rontgen.** Ruangan gelap, film dijepit di kotak lampu, pilihan ditulis di selotip.
+
+**Files:** `src/layar/{App,Pembuka,Pasien,Rapor,KotakLampu,Rontgen}.tsx`, `src/layar/{film,tenang}.ts`, `src/gaya.css`, `src/pasien/rekaman.ts` (dibuat `alat/rekam.mjs`), `uji/alur.spec.ts`.
+
+- [x] Buat tiga contoh gaya. Ravelino memilih.
+- [x] Tes Playwright: lima pasien sembuh di komputer dan HP; satu pasien sembuh dengan papan tombol; dua klik cepat; query tanpa akhir bisa dipulihkan; unduhan gagal bisa diulang; jumlah kotak menyala sama dengan laporan Postgres.
+- [x] Buat pembuka dengan rekaman, layar pasien, rontgen berdampingan, rapor, dan "Cara kerjanya". Tinjau di browser, commit.
 
 ### Tugas 6: Siap terbit
 

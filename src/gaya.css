@@ -1,83 +1,165 @@
 :root {
-  --kertas: #eef3f1; --putih: #fff; --tinta: #12283a; --redup: #4a6070; --garis: #c3d0d0;
-  --film: #0b2036; --biru: #125a8c; --sehat: #14694a; --sakit: #a8321f;
+  --gelap: #141110; --gelap2: #231d1a; --garis: #4a3f39; --terang: #eadfd6; --redup: #b7a89d;
+  --merah: #cf3420; --merah2: #8d2012; --sakit: #ff8a72; --sehat: #8fe3af; --kuning: #ffb03a; --selotip: #e6cf9a;
   --lepas: cubic-bezier(.16, 1, .3, 1);
-  font: 1rem/1.5 system-ui, sans-serif; color: var(--tinta); background: var(--kertas); accent-color: var(--biru);
+  --kode: "Sometype Mono", ui-monospace, monospace;
+  color-scheme: dark; accent-color: var(--kuning); scrollbar-color: var(--garis) var(--gelap);
+  font: 1.1rem/1.45 "Saira Semi Condensed", sans-serif; color: var(--terang); background: var(--gelap);
 }
 * { box-sizing: border-box }
 body { margin: 0 }
-::selection { background: #bfe3f5 }
-:focus-visible { outline: 3px solid var(--biru); outline-offset: 2px }
-main { max-width: 62rem; margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem }
-h1, h2, p, figure, ul { margin: 0; padding: 0 }
-h1 { font-size: 1.15rem }
-h2 { font-size: clamp(1.35rem, 1rem + 1.8vw, 2rem); line-height: 1.2; text-wrap: balance; max-width: 26em }
+#akar { overflow-x: clip } /* ngengat dan film yang bergerak boleh keluar tepi tanpa melebarkan halaman */
+::selection { background: var(--kuning); color: var(--gelap) }
+:focus-visible { outline: 3px solid var(--kuning); outline-offset: 3px }
+h1:focus-visible, h2:focus-visible { outline: 0 }
+h1, h2, h3, p, figure, ul { margin: 0; padding: 0 }
+h1 { font-size: clamp(1.7rem, 1rem + 2.6vw, 2.8rem); line-height: 1.1; font-weight: 500; max-width: 21em; text-wrap: balance; animation: masuk .5s var(--lepas) }
+@keyframes masuk { from { transform: translateX(1.5rem); opacity: .2 } }
 button, textarea { font: inherit; color: inherit }
 button { cursor: pointer }
+canvas { display: block; width: 100% }
 .baca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.redup, .isi { color: var(--redup); max-width: 68ch }
 
-header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem }
-nav { position: relative; display: flex; gap: .25rem; overflow-x: auto; margin: 0 -1rem; padding: .3rem 1rem }
-nav button { flex: none; display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .8rem; border: 0; border-radius: .5rem; background: none; color: var(--redup); transition: background .2s }
-nav button:disabled { opacity: .75; cursor: default }
-nav button:not(:disabled, [aria-current]):hover { background: #dde7e4 }
-nav button[aria-current] { background: var(--tinta); color: #fff }
-nav svg { width: 1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
-nav .centang path { stroke-dasharray: 16; animation: gores .5s var(--lepas) }
-@keyframes gores { from { stroke-dashoffset: 16 } }
+/* Pintu ruang rontgen: lampu di atas tiap nama pasien. */
+header { max-width: 72rem; margin: 0 auto; padding: .75rem clamp(1rem, 4vw, 2.5rem) 0; display: flex; align-items: center; gap: .25rem 1.25rem }
+.merek { flex: none; min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 700; font-size: 1.35rem }
+nav { position: relative; display: flex; gap: .15rem; overflow-x: auto; flex: 1; scrollbar-width: none; padding: .3rem }
+nav button { flex: none; min-height: 3rem; padding: .25rem .8rem 0; border: 0; border-radius: 4px; background: none; color: var(--redup); font-size: 1rem }
+nav button::before { content: ""; display: block; width: 1.7rem; height: .4rem; margin: 0 auto .3rem; border-radius: 2px; background: #3a302b; transition: background .4s, box-shadow .4s }
+nav [data-lampu=merah]::before { background: #e2422e; box-shadow: 0 3px 12px #e2422ea0; animation: lampu 2.4s infinite }
+nav [data-lampu=hijau]::before { background: var(--sehat) }
+nav button:disabled { cursor: default; color: #8d8077 }
+nav button:not(:disabled):hover, nav [aria-current] { color: #fff; background: var(--gelap2) }
+@keyframes lampu { 50% { opacity: .5 } }
+.alat { flex: none; display: flex; gap: .9rem }
+.tautan { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--terang); font-size: 1rem; text-decoration: underline; text-decoration-color: var(--redup); text-underline-offset: .25em }
+.tautan:hover { color: var(--kuning) }
 
-.keluhan { margin: 1.5rem 0 1rem; animation: masuk .45s var(--lepas) }
-@keyframes masuk { from { transform: translateX(1.5rem); opacity: .2 } }
-.denyut { display: block; width: 100%; height: 2.5rem; margin-top: .5rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent) }
+main { max-width: 72rem; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 3.5rem }
+
+.denyut { display: block; width: 100%; height: 2.4rem; margin: .6rem 0 .8rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent) }
 .denyut path { fill: none; stroke: var(--sakit); stroke-width: 2; vector-effect: non-scaling-stroke; animation: denyut 3.6s linear infinite; will-change: transform }
 .denyut.sehat path { stroke: var(--sehat); animation-duration: 1.8s }
-.denyut.tunggu path { stroke: var(--garis) }
+.denyut.tunggu path { stroke: #6b5d54 }
 @keyframes denyut { to { transform: translateX(-100px) } }
 
-.foto { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding: clamp(.6rem, 2vw, 1rem); border-radius: .9rem; background: var(--film); color: #dcebf5; scroll-margin-top: .75rem }
-.lembar { position: relative; overflow: hidden }
-canvas { display: block; width: 100% }
-.film[data-foto=kosong] canvas { opacity: .45 }
-.sinar { position: absolute; inset: 0 auto 0 -1.5rem; width: 1.5rem; opacity: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(160 226 255 / .75)) }
-figcaption { display: grid; margin-top: .5rem; line-height: 1.35 }
-.blok b { font-size: clamp(1.4rem, 1rem + 2vw, 2.1rem); font-variant-numeric: tabular-nums; color: #fff }
-figcaption small { color: #a9c4d6 }
-.siap { min-height: 13rem; grid-column: 1 / -1; align-content: center; align-self: center; display: grid; gap: .75rem; justify-items: center; text-align: center }
-.siap progress { width: min(18rem, 100%) }
-.target { margin: .75rem 0; font-weight: 600 }
-.redup { color: var(--redup); max-width: 70ch }
-.bahasa { min-height: 2.75rem; padding: 0 .5rem; margin-left: auto; border: 0; background: none; color: var(--biru); text-decoration: underline; text-underline-offset: .2em }
-.pelajaran { display: grid; gap: .75rem; margin-top: .75rem; animation: masuk .45s var(--lepas) }
-.pelajaran p { max-width: 70ch }
+/* Kotak lampu dan film */
+.kotaklampu { position: relative; padding: 2.7rem clamp(.6rem, 2.5vw, 2rem) 1.3rem; border: 10px solid #2b2522; border-radius: 6px; background: linear-gradient(#f7fdff, #d9eef3); box-shadow: 0 24px 90px #bfeaf52e; scroll-margin-top: .5rem; animation: nyala .9s steps(1) }
+@keyframes nyala { 0%, 25% { filter: brightness(.45) } 12% { filter: brightness(.9) } 38%, 100% { filter: none } }
+.kotaklampu::before { content: ""; position: absolute; inset: 0 0 auto; height: 1.1rem; background: linear-gradient(#8b8480, #cfc9c4 45%, #6d6662) }
+.film-film { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.6rem, 2.5vw, 2rem); min-height: 14rem; align-items: start }
+.film { position: relative; padding: .7rem .7rem .8rem; border-radius: 3px; background: #0a1213; color: #d6efef; transform-origin: 50% -1.6rem; box-shadow: 0 10px 18px #0005; animation: pasang .6s var(--lepas) }
+@keyframes pasang { from { transform: translateY(-1rem) rotate(2.4deg); opacity: .2 } 60% { transform: rotate(-.6deg) } }
+.film::before, .film::after { content: ""; position: absolute; top: -1.95rem; width: .9rem; height: 2.35rem; border-radius: 2px; background: linear-gradient(90deg, #77706c, #e6e1dd, #77706c) }
+.film::before { left: 16% }
+.film::after { right: 16% }
+.lembar { position: relative; overflow: hidden; touch-action: pan-y }
+.film[data-foto=ada] .lembar { cursor: zoom-in }
+.sinar { position: absolute; inset: 0 auto 0 -1.6rem; width: 1.6rem; opacity: 0; pointer-events: none; background: linear-gradient(90deg, transparent, #eaffff) }
+figcaption { margin-top: .5rem; line-height: 1.3 }
+figcaption small { display: block; color: #a5c4c4; font-size: .95rem }
+.angka { font-size: clamp(1.8rem, 1rem + 2.8vw, 3.1rem); font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; margin-right: .25rem }
+.belum { display: block; min-height: 2.6rem; color: #a5c4c4 }
+.lensa { position: absolute; z-index: 2; width: 7.5rem; margin: -8.4rem 0 0 -3.05rem; pointer-events: none; animation: lensa .2s var(--lepas) }
+.lensa canvas { height: 7.5rem; border-radius: 50%; background: #0a1213; border: 5px solid #cfc9c4; box-shadow: 0 8px 18px #000a }
+.lensa span { display: block; width: max-content; margin: -1.1rem auto 0; position: relative; left: 50%; transform: translateX(-50%); padding: .05rem .5rem; border-radius: 3px; background: var(--selotip); color: #2a1d12; font-size: .9rem; font-weight: 500 }
+@keyframes lensa { from { transform: scale(.6); opacity: 0 } }
+.siap { grid-column: 1 / -1; align-self: center; display: grid; gap: .75rem; justify-items: center; text-align: center; color: #1b2a2b; font-weight: 500 }
+.siap progress { width: min(18rem, 100%); accent-color: var(--merah); color-scheme: light }
 
-.hasil { min-height: 4.25rem }
-.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; padding: .7rem 1rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit); animation: cap .4s var(--lepas) }
-.cap strong { font-size: 1.25rem; color: var(--sakit) }
-.cap.sembuh { border-color: var(--sehat) }
+/* Ngengat yang tertarik cahaya */
+.ngengat { position: absolute; z-index: 3; top: 0; right: 0; width: 2.75rem; padding: .5rem; cursor: pointer; animation: terbang 19s infinite ease-in-out }
+.ngengat svg { display: block; overflow: visible }
+.ngengat path { fill: #7a5c43 }
+.ngengat .badan { fill: none; stroke: #3c2a1c; stroke-width: 2.4; stroke-linecap: round }
+.sayap { transform-origin: 20px 15px; animation: kepak .16s infinite alternate }
+@keyframes kepak { to { transform: scaleX(.35) } }
+@keyframes terbang {
+  0%, 100% { transform: translate(0, -1.6rem) rotate(-20deg) }
+  18% { transform: translate(-9rem, -2.4rem) rotate(30deg) }
+  34% { transform: translate(-15rem, -.8rem) rotate(-35deg) }
+  52% { transform: translate(-6rem, -2.7rem) rotate(15deg) }
+  70% { transform: translate(-.8rem, 3rem) rotate(50deg) }
+  84% { transform: translate(.4rem, 7rem) rotate(-10deg) }
+}
+.ngengat.kabur { animation: kabur 6s ease-in }
+@keyframes kabur { 18%, 75% { transform: translate(5rem, -30rem) rotate(60deg); opacity: 0 } }
+
+/* Hasil */
+.target { margin: 1rem 0 .4rem; font-weight: 500 }
+.hasil { min-height: 4.5rem }
+.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem }
+.cap strong { font: 700 2.2rem/1.3 Kalam, cursive; color: var(--sakit); animation: cap .4s var(--lepas) }
 .cap.sembuh strong { color: var(--sehat) }
-@keyframes cap { from { transform: scale(1.12) rotate(-1.5deg); opacity: 0 } }
-.jaga { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .5rem; list-style: none }
-.jaga li[data-baik=true] { color: var(--sehat) }
-.jaga li[data-baik=false] { color: var(--sakit); font-weight: 600 }
+@keyframes cap { from { transform: scale(1.4) rotate(-3deg); opacity: 0 } }
+.tolak { padding: .5rem 0; color: var(--sakit); max-width: 68ch; overflow-wrap: anywhere }
+.jaga { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; list-style: none }
+.jaga [data-baik=true] { color: var(--sehat) }
+.jaga [data-baik=false] { color: var(--sakit); font-weight: 700 }
+.pelajaran { display: grid; gap: .9rem; justify-items: start; margin: .5rem 0 1rem; max-width: 68ch; animation: masuk .5s var(--lepas) }
+p.pelajaran { display: block; margin-top: 1rem }
+.kabar { display: grid; gap: .8rem; justify-items: start; margin-bottom: 1rem }
 
-.resep { display: grid; gap: 1rem; margin-top: 1rem }
-fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0 }
-legend { padding: 0 0 .4rem; font-weight: 600 }
-.obat { min-height: 2.75rem; padding: 0 1.1rem; border: 1.5px solid var(--garis); border-radius: 99px; background: var(--putih); transition: transform .25s var(--lepas), background .2s, border-color .2s, color .2s }
-.obat:hover { border-color: var(--biru); transform: translateY(-2px) }
-.obat:active { transform: scale(.94) }
-.obat[aria-pressed=true] { background: var(--biru); border-color: var(--biru); color: #fff; animation: telan .35s var(--lepas) }
-.obat.buang[aria-pressed=true] { background: var(--putih); border-color: var(--sakit); color: var(--sakit); text-decoration: line-through }
-@keyframes telan { 40% { transform: scale(1.08) } }
-label { display: grid; gap: .4rem; font-weight: 600 }
-textarea { width: 100%; padding: .7rem .8rem; border: 1.5px solid var(--garis); border-radius: .6rem; background: var(--putih); font: 1rem/1.5 ui-monospace, Consolas, monospace; font-weight: 400; resize: vertical; field-sizing: content }
-textarea[readonly] { background: transparent; color: var(--redup) }
-textarea::placeholder { color: var(--redup) }
-.utama { justify-self: start; min-height: 3rem; padding: 0 1.75rem; border: 0; border-radius: .6rem; background: var(--tinta); color: #fff; font-weight: 600; transition: transform .25s var(--lepas), background .2s }
-.utama:hover:not(:disabled) { background: var(--biru) }
-.utama:active:not(:disabled) { transform: scale(.97) }
-.utama:disabled { background: #5f7280; cursor: default }
-.kabar { display: grid; gap: 1rem; padding: 1.25rem; border-radius: .6rem; background: var(--putih); border: 2px solid var(--sakit) }
+/* Meja: pilihan ditulis di selotip */
+.meja { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; margin-top: 1rem }
+.obat, .tulisan { display: grid; gap: 1.25rem; align-content: start; min-width: 0 }
+fieldset { display: flex; flex-wrap: wrap; gap: .7rem; min-width: 0; border: 0; margin: 0; padding: 0 }
+legend { padding: 0 0 .5rem; color: var(--redup) }
+.selotip { min-height: 2.9rem; padding: .35rem 1.1rem 0; border: 0; background: var(--selotip); color: #2a1d12; font: 700 1.1rem/1.1 Kalam, cursive; clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 98% 50%, 100% 96%, 96% 100%, 4% 95%, 0 100%, 2% 50%); transition: transform .3s var(--lepas), background .2s }
+.selotip:nth-of-type(odd) { transform: rotate(-1.4deg) }
+.selotip:hover { transform: translateY(-3px) }
+.selotip:active { transform: scale(.95) }
+.selotip:focus-visible { clip-path: none }
+.selotip[aria-pressed=true] { background: var(--kuning); transform: scale(1.05); animation: tempel .35s var(--lepas) }
+.selotip.buang[aria-pressed=true] { background: #a99a86; text-decoration: line-through; text-decoration-thickness: .15em }
+@keyframes tempel { from { transform: scale(1.25) rotate(4deg) } }
+label { display: grid; gap: .4rem; color: var(--redup) }
+textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #7d6e64; border-radius: 4px; background: var(--gelap2); color: #d9f0f0; font: 1rem/1.5 var(--kode); resize: vertical; field-sizing: content }
+textarea[readonly] { background: none; border-style: dashed }
+textarea::placeholder { color: #a3958a }
+.utama { justify-self: start; min-height: 3.1rem; padding: 0 1.8rem; border: 0; border-radius: 4px; background: var(--merah); color: #fff; font-weight: 700; font-size: 1.15rem; box-shadow: inset 0 -5px 0 var(--merah2); transition: transform .15s, background .2s }
+.utama:hover:not(:disabled) { background: #da3a25 }
+.utama:active:not(:disabled) { transform: translateY(3px) }
+.utama:disabled { background: #55463e; box-shadow: none; cursor: default }
 
-@media (max-width: 40rem) { header { gap: 0 } nav { order: 1; width: calc(100% + 2rem) } .resep .utama { justify-self: stretch; position: sticky; bottom: .75rem } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }
+/* Pembuka dan rapor */
+.pembuka h1 { font-size: clamp(2rem, 1rem + 4.4vw, 4rem); max-width: 14em; margin-bottom: .6rem }
+.pembuka .kotaklampu, .rapor .kotaklampu { margin: 1.4rem 0 }
+.pembuka .film-film { grid-template-columns: 1fr }
+.aksi { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-top: 1.2rem }
+.status { color: var(--kuning) }
+.rapor .kotaklampu { padding-top: 2.9rem }
+.rapor .film-film { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 3rem 1.6rem; color: #1b2a2b }
+.rapor h1 { margin-bottom: .6rem }
+.rapor article { position: relative; display: grid; gap: .7rem }
+.rapor article::before { content: ""; position: absolute; top: -2.1rem; left: -.4rem; right: -.4rem; height: .6rem; border-radius: 3px; background: linear-gradient(#8b8480, #cfc9c4 45%, #6d6662) }
+.rapor h2 { font-size: 1.35rem; line-height: 1.2 }
+.rapor small { display: none }
+.rapor .tautan { color: #1b2a2b; text-decoration-color: currentColor; text-align: left }
+.rapor .tautan:hover { color: var(--merah2) }
+.lencana { font: 700 1.1rem/1.3 Kalam, cursive; color: #16603c }
+.lencana[data-ringan=false] { color: #6a4a10 }
+
+dialog { width: min(44rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 10px solid #2b2522; border-radius: 6px; background: linear-gradient(#f7fdff, #d9eef3); color: #1b2a2b; color-scheme: light }
+dialog::backdrop { background: #0a0807d9 }
+dialog[open] { animation: cap .3s var(--lepas) }
+dialog > div { display: grid; gap: 1.1rem; padding: clamp(1rem, 4vw, 2rem) }
+dialog h2 { font-size: 1.7rem; line-height: 1.1 }
+dialog h3 { font-size: 1.15rem }
+
+@media (max-width: 60rem) {
+  header { flex-wrap: wrap }
+  nav { order: 1; flex: 1 0 calc(100% + 2rem); margin: 0 -1rem; padding: .3rem 1rem }
+  .alat { margin-left: auto }
+}
+@media (max-width: 44rem) {
+  .meja { grid-template-columns: 1fr }
+  .kotaklampu { border-width: 7px; margin-inline: -.5rem }
+  .film { padding: .5rem .5rem .6rem }
+  .meja .utama { justify-self: stretch; position: sticky; bottom: .75rem; z-index: 1 }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important }
+  .ngengat { display: none }
+}

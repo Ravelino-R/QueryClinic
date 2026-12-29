@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest'
 import { berobat } from '../../db/berobat.ts'
 import { isiData, pasangIndeks, PESANAN } from '../../db/data.ts'
 import { nilai } from '../nilai.ts'
+import { REKAMAN, type Foto } from '../rekaman.ts'
 import { PASIEN, permintaan, type IdPasien, type Resep } from '../pasien.ts'
 
 /** Dipanggil dari satu file per pasien, supaya kelimanya diuji bersamaan. */
@@ -56,6 +57,15 @@ export function ujiPasien(id: IdPasien) {
     for (let i = 0; i < 10; i++) {
       await db.query('analyze pesanan')
       expect(await putusan()).toEqual(awal)
+    }
+  })
+  test('rekaman untuk pembuka dan rapor sama dengan Postgres', async () => {
+    for (const [r, rekam] of [[{ indeks: [] }, REKAMAN[p.id].sebelum], [p.sembuh[0], REKAMAN[p.id].sesudah]] satisfies [Resep, Foto][]) {
+      const { j } = await coba(r)
+      if (!j.ok) throw new Error(j.tolak.pesan)
+      expect(j.utama.letak).toEqual(rekam.letak)
+      // Blok indeks bisa bergeser satu setelah statistik dihitung ulang.
+      expect(Math.abs(j.utama.blok - rekam.blok)).toBeLessThanOrEqual(p.tulis ? rekam.blok * 0.01 : 1)
     }
   })
   test('resep benar dan resep menggoda bisa disusun dari pilihan yang tersedia', () => {
