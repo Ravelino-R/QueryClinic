@@ -12,7 +12,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   webServer: {
-    command: `npx vite build --logLevel error && npx vite preview --port ${PORT} --strictPort`,
+    command: `npm run kemas && npx vite build --logLevel error && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/QueryClinic/`,
     reuseExistingServer: false,
   },
