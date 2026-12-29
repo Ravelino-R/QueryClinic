@@ -1,0 +1,84 @@
+# Rencana Kerja Query Clinic
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Game browser tempat pemain menyembuhkan lima query lambat di PostgreSQL sungguhan, dinilai dari jumlah blok yang dibaca.
+
+**Architecture:** PGlite berjalan di Web Worker. `Klinik` adalah satu-satunya pintu dari layar ke worker. Pengukuran, pemeriksaan resep, dan pasien adalah modul tanpa React yang menerima `PGlite`, jadi modul yang sama diuji di Node.
+
+**Tech Stack:** React 19, TypeScript 7, Vite 8, Vitest 5, Playwright, PGlite 0.6.4 (dikunci persis, karena jumlah blok bergantung pada versi Postgres).
+
+**Spec:** `docs/rancangan.md`
+
+## Global Constraints
+
+- Akar repo adalah `QueryClinic/`. `base` Vite: `/QueryClinic/`. Email commit memakai noreply GitHub.
+- Node: awali perintah dengan `fnm exec --using=default`, dan pakai `npm.cmd` atau `npx.cmd`.
+- Nama fungsi, file, dan tes berbahasa Indonesia. Semua teks layar ada dalam bahasa Indonesia dan Inggris.
+- Lulus dan gagal hanya memakai jumlah blok, tidak pernah milidetik. Batas target berjarak paling sedikit dua kali dari angka yang menang dan yang keliru, kecuali pasien 5.
+- Tidak ada permintaan ke layanan luar. Berkas Postgres diterbitkan bersama game.
+- Bekerja mulai lebar 360 px, bisa dengan papan tombol, dan menghormati `prefers-reduced-motion`.
+- Membuat repo GitHub, menerbitkan, dan mengubah portofolio dilakukan setelah Ravelino setuju.
+
+## Review Focus
+
+1. Query pemain tidak pernah selesai (misalnya `generate_series` raksasa): dihentikan, data dibuat ulang, dan pemain bisa mencoba lagi (Tugas 2).
+2. SQL dengan beberapa perintah, komentar, atau CTE yang menulis (`with x as (delete ...) select`): ditolak tanpa mengubah data (Tugas 2).
+3. Unduhan Postgres putus di tengah jalan: ada pesan dan tombol coba lagi (Tugas 1).
+4. "Beri resep" ditekan dua kali cepat: hanya satu pengukuran (Tugas 5).
+5. Simpanan rusak atau dari versi lama: mulai dari awal tanpa layar kosong (Tugas 4).
+
+---
+
+### Tugas 1: Postgres di browser dan halaman uji HP
+
+**Files:** Create konfigurasi proyek, `src/db/{muat,data,pekerja}.ts`, `alat/kemas.mjs`, `alat/uji-hp.mjs`, `uji-hp.html`, `src/uji-hp.ts`.
+
+**Produces:** `muat(kabar: (persen: number) => void): Promise<PGlite>`; `isiData(db: PGlite, pesanan: number): Promise<void>`.
+
+- [x] Unduhan dikemas gzip sendiri dan dibuka di browser, supaya ukurannya tidak bergantung pada pengaturan server.
+- [x] Halaman uji mengukur unduhan, pembukaan, pembuatan data, kelima kasus, dan memori. Tiap tahap dilaporkan ke komputer, jadi terlihat di mana HP berhenti kalau tab-nya mati.
+- [ ] Ravelino mencobanya di HP. **Keputusan:** jumlah pesanan 200.000, 100.000, atau 50.000.
+
+### Tugas 2: Pengukuran dan penjagaan
+
+**Files:** Create `src/db/{ukur,periksa,klinik}.ts` beserta tesnya.
+
+**Produces:**
+
+```ts
+type Rontgen = { blok: number; ms: number; pindai: Pindai[]; baris: number; letak: number[] }
+ukur(db: PGlite, sql: string): Promise<Rontgen>              // selalu di dalam transaksi yang dibatalkan
+periksaQuery(sql: string): Penolakan | null                  // satu SELECT, tanpa menulis
+periksaResep(sql: string): Penolakan | null                  // hanya CREATE INDEX dan DROP INDEX
+samaHasil(db: PGlite, asli: string, baru: string): Promise<boolean>
+class Klinik { siap(kabar): Promise<void>; ukur(...); jalankan(...); ulang(): Promise<void> }   // batas waktu mematikan worker
+```
+
+- [ ] Tes gagal dulu: jumlah blok sama dengan `EXPLAIN`; pengukuran `INSERT` tidak meninggalkan baris; urutan berbeda dianggap berbeda hanya kalau query aslinya berurutan; lima cara curang ditolak; data utuh sesudahnya.
+- [ ] Buat, lulus, commit.
+
+### Tugas 3: Lima pasien
+
+**Files:** Create `src/pasien/{pasien,nilai}.ts`. Test `src/pasien/pasien.test.ts`.
+
+**Produces:** `PASIEN: Pasien[]` (`id`, `query`, `indeksAwal`, `pilihan`, `target`, `jaga` untuk query lain yang harus tetap cepat, `menggoda`, `sembuh`); `nilai(pasien, rontgen): Nilai`.
+
+- [ ] Tes di Postgres yang sama: awal gagal; tiap resep di `sembuh` lulus; tiap resep di `menggoda` gagal; putusan tetap sama setelah `analyze` diulang sepuluh kali; pasien 5 gagal kalau semua indeks dibuang.
+- [ ] Setel data dan target, commit.
+
+### Tugas 4: Kemajuan dan teks
+
+**Files:** Create `src/permainan/{permainan,simpanan}.ts`, `src/teks/{id,en,bahasa}.ts`, beserta tesnya. Pola mengikuti Flash Crowd.
+
+- [ ] Tes: sembuh membuka pasien berikutnya; simpanan rusak, versi lain, atau ditolak kembali ke awal; kunci teks kedua bahasa sama. Commit.
+
+### Tugas 5: Layar
+
+- [ ] Buat tiga contoh gaya. **Berhenti sampai Ravelino memilih.**
+- [ ] Tes Playwright: lima pasien sembuh di komputer dan HP; satu pasien sembuh dengan papan tombol; dua klik cepat; query tanpa akhir bisa dipulihkan; unduhan gagal bisa diulang; jumlah kotak menyala sama dengan laporan Postgres.
+- [ ] Buat pembuka dengan rekaman, layar pasien, rontgen berdampingan, rapor, dan "Cara kerjanya". Tinjau di browser, commit.
+
+### Tugas 6: Siap terbit
+
+- [ ] README, alur GitHub Pages, gambar pratinjau, hapus halaman uji HP, tinjauan akhir, commit. Minta izin Ravelino sebelum menerbitkan.

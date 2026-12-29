@@ -1,4 +1,4 @@
-# Rancangan Query Clinic (usulan 2026-12-29, menunggu persetujuan)
+# Rancangan Query Clinic (disetujui 2026-12-29)
 
 **Tujuan:** game singkat di browser. Pemain menjadi dokter yang menyembuhkan query SQL yang lambat, di PostgreSQL sungguhan. Proyek ini menunjukkan kemampuan Ravelino di database dan backend.
 
@@ -6,7 +6,7 @@
 
 **Gagal kalau:** terasa seperti kursus SQL, "tambah indeks" selalu menjadi jawaban, atau hasilnya tampak dikarang.
 
-**Sudah dipilih Ravelino:** ide memperbaiki query lambat dengan Postgres di browser, tanpa server. Selebihnya adalah usulan dan masih bisa diganti, termasuk nama "Query Clinic", yang mengikuti kebiasaan nama Inggris seperti Bug Hunt dan Flash Crowd.
+**Sudah dipilih Ravelino:** ide memperbaiki query lambat dengan Postgres di browser, tanpa server. Selebihnya usulan yang sudah disetujui, termasuk nama "Query Clinic", yang mengikuti kebiasaan nama Inggris seperti Bug Hunt dan Flash Crowd.
 
 ## Pembeda
 

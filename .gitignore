@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/postgres/
+hasil-hp.jsonl
+.env*
+.superpowers/
+test-results/
+playwright-report/

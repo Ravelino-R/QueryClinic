@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Uji Postgres di HP</title>
+  <style>
+    body { font: 1.05rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1.25rem; color: #1a2430; background: #fff }
+    h1 { font-size: 1.5rem; line-height: 1.2 }
+    button { font: inherit; font-weight: 600; display: block; width: 100%; min-height: 3rem; margin: .6rem 0; border: 0; border-radius: .5rem; background: #17507d; color: #fff }
+    button + button { background: #e4ebf1; color: #1a2430 }
+    button:disabled { opacity: .5 }
+    ol { padding-left: 1.4rem } li { margin: .5rem 0; overflow-wrap: anywhere }
+    #status { font-weight: 600 }
+  </style>
+</head>
+<body>
+  <h1>Uji Postgres di HP</h1>
+  <p>Halaman ini mengunduh sekitar 5,5 MB, lalu mengukur kecepatannya. Hasil dan jenis perangkat hanya dikirim ke komputer yang membuka halaman ini.</p>
+  <button value="200000">Mulai uji</button>
+  <button value="50000">Uji versi ringan</button>
+  <p id="status" role="status">Tekan "Mulai uji". Kalau halamannya mati sendiri, buka lagi dan coba versi ringan.</p>
+  <ol></ol>
+  <script type="module" src="/src/uji-hp.ts"></script>
+</body>
+</html>
